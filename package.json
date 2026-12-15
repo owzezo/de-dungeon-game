@@ -1,0 +1,36 @@
+{
+  "name": "de-dungeon-game",
+  "version": "1.0.0",
+  "description": "De Dungeon Game, een dungeon game in de terminal",
+  "license": "UNLICENSED",
+  "preferGlobal": true,
+  "bin": {
+    "de-dungeon-game": "jdeploy-bundle/jdeploy.js"
+  },
+  "files": [
+    "jdeploy-bundle"
+  ],
+  "dependencies": {
+    "command-exists-promise": "^2.0.2",
+    "node-fetch": "2.6.7",
+    "tar": "^4.4.8",
+    "yauzl": "^2.10.0",
+    "shelljs": "^0.8.4"
+  },
+  "jdeploy": {
+    "jar": "app/dungeongame.jar",
+    "javaVersion": "21",
+    "jdk": false,
+    "javafx": false,
+    "title": "De Dungeon Game",
+    "commands": {
+      "dungeongame": {
+        "description": "Speel De Dungeon Game in de terminal"
+      }
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/owzezo/de-dungeon-game.git"
+  }
+}
