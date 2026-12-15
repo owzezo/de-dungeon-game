@@ -1,0 +1,46 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import InstallSteps from '../components/InstallSteps.astro';
+import LatestPatchNotes from '../components/LatestPatchNotes.astro';
+import OlderVersions from '../components/OlderVersions.astro';
+import { sortReleasesNewestFirst } from '../lib/releases.mjs';
+
+const entries = await getCollection('releases');
+// Sorteren op versienummer en niet op datum, zodat een late bugfix voor een oude versie niet bovenaan komt
+const releases = sortReleasesNewestFirst(entries.map((entry) => ({ version: entry.data.version, entry }))).map(
+  ({ entry }) => ({ data: entry.data, body: entry.body }),
+);
+const [latest, ...older] = releases;
+---
+
+<Layout
+  title="DungeonGame downloads"
+  description="Download DungeonGame, een dungeon-avontuur in je terminal, voor Windows, macOS en Linux en lees de patch notes."
+>
+  <Header />
+  <main id="top" tabindex="-1">
+    <Hero release={latest?.data} />
+    <InstallSteps />
+    {latest && <LatestPatchNotes release={latest.data} body={latest.body} />}
+    <OlderVersions releases={older} />
+  </main>
+</Layout>
+
+<script>
+  import '../scripts/os-adapt';
+</script>
+
+<style>
+  main {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 32px 48px;
+  }
+
+  main:focus {
+    outline: none;
+  }
+</style>

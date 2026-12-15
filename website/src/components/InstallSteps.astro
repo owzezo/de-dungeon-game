@@ -1,0 +1,151 @@
+---
+import OsIcon from './OsIcon.astro';
+
+const tabs = [
+  { os: 'windows', label: 'Windows' },
+  { os: 'macos', label: 'macOS' },
+  { os: 'linux', label: 'Linux' },
+] as const;
+
+const step3 = {
+  windows: {
+    title: 'Melding van Windows?',
+    text: 'Kies bij "Windows heeft uw pc beveiligd" voor Meer informatie en daarna Toch uitvoeren.',
+  },
+  macos: {
+    title: 'Melding van macOS?',
+    text: 'Ga naar Systeeminstellingen → Privacy en beveiliging en kies Open toch.',
+  },
+  linux: {
+    title: 'Start het niet?',
+    text: 'Klik met rechts op het bestand en zet Uitvoeren als programma aan.',
+  },
+};
+---
+
+<section id="installeren" class="install" aria-labelledby="install-title">
+  <h2 id="install-title" class="mono">Zo installeer je het</h2>
+  <div role="tablist" aria-label="Besturingssysteem" class="tabs">
+    {
+      tabs.map((tab) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${tab.os}`}
+          aria-controls="install-steps"
+          aria-selected={tab.os === 'windows' ? 'true' : 'false'}
+          tabindex={tab.os === 'windows' ? 0 : -1}
+          data-os={tab.os}
+          class="tab"
+        >
+          <OsIcon os={tab.os} />
+          {tab.label}
+        </button>
+      ))
+    }
+  </div>
+  <ol id="install-steps" role="tabpanel" aria-labelledby="tab-windows" class="steps">
+    <li class="step">
+      <span class="number mono" aria-hidden="true">01</span>
+      <strong>Download</strong>
+      <span class="text">Klik op de downloadknop hierboven en bewaar het installatiebestand.</span>
+    </li>
+    <li class="step">
+      <span class="number mono" aria-hidden="true">02</span>
+      <strong>Open het bestand</strong>
+      <span class="text">Dubbelklik op het gedownloade bestand en volg de stappen.</span>
+    </li>
+    {
+      tabs.map((tab) => (
+        <li class="step" data-step-os={tab.os} hidden={tab.os !== 'windows'}>
+          <span class="number mono" aria-hidden="true">03</span>
+          <strong>{step3[tab.os].title}</strong>
+          <span class="text">{step3[tab.os].text}</span>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .install {
+    padding: 8px 0 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 30px;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 8px;
+    border: 1px solid #1c2742;
+    background: transparent;
+    color: #b4bfd6;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .tab:hover {
+    color: #e6ecf7;
+  }
+
+  .tab[aria-selected='true'] {
+    border: 1px solid #2fe6a0;
+    background: #0d2a22;
+    color: #e6ecf7;
+    font-weight: 600;
+  }
+
+  .steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .step {
+    box-sizing: border-box;
+    /* Min in plaats van vast, zodat lange tekst op smalle schermen niet buiten de kaart valt */
+    min-height: 200px;
+    background: #0c1222;
+    border: 1px solid #1c2742;
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .number {
+    color: #2fe6a0;
+    font-weight: 700;
+  }
+
+  strong {
+    font-size: 17px;
+  }
+
+  .text {
+    color: #b4bfd6;
+  }
+</style>

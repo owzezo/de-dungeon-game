@@ -1,0 +1,80 @@
+name: Website
+
+# GitHub main is een spiegel van GitLab, daarom commit deze workflow niets terug
+# De releasebestanden worden bij elke build opnieuw uit de GitHub Releases gemaakt
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'website/**'
+      - '.github/workflows/website.yml'
+  # jDeploy maakt de release met GITHUB_TOKEN aan, dat start geen release event, dus wachten we op die workflow
+  workflow_run:
+    workflows: [jDeploy]
+    types: [completed]
+  # Patch notes die je later in een GitHub Release zet komen zo ook op de site
+  release:
+    types: [published, edited, deleted]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - run: npm ci
+
+      - name: Releasebestanden maken uit GitHub Releases
+        run: npm run sync-releases
+        env:
+          # Alleen voor een hogere rate limit van de API, het token komt niet in de site
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Releasebestanden bewaren als artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-markdown
+          path: website/src/content/releases/*.md
+
+      - run: npm run check
+
+      - run: npm run build
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: website/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
