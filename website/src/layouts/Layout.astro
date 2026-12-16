@@ -5,7 +5,7 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
-const faviconUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <!doctype html>
@@ -14,68 +14,122 @@ const faviconUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="color-scheme" content="dark" />
-    <link rel="icon" type="image/svg+xml" href={faviconUrl} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"
       rel="stylesheet"
+    />
+
+    <Fragment
+      set:html={`<style>
+      @font-face { font-family: 'Terminus (TTF)'; src: url(${base}/fonts/TerminusTTF.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+      @font-face { font-family: 'Terminus (TTF)'; src: url(${base}/fonts/TerminusTTF-Bold.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+    </style>`}
     />
     <title>{title}</title>
   </head>
   <body>
     <a class="skip-link" href="#top">Naar de inhoud</a>
-    <div class="stars">
-      <slot />
-    </div>
+    <slot />
   </body>
 </html>
 
 <style is:global>
-  body {
-    margin: 0;
-    background: #060913;
+  :root {
+    --bg: #f5f5f5;
+    --surface: #ffffff;
+    --fg: #171717;
+    --muted: #525252;
+    --faint: #a3a3a3;
+    --line: #d4d4d4;
+    --link: #155dfc;
+    --link-hover: #2b7fff;
+    --btn: #262626;
+    --btn-fg: #ffffff;
+    --btn-hover: #404040;
+    --row-hover: #fafafa;
+
+    --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Menlo, monospace;
+    /* Terminus, dezelfde font als in Doom Emacs, voor de nagebootste game-panelen */
+    --term: 'Terminus (TTF)', 'Terminus', ui-monospace, monospace;
+    /* Articulat CF is betaald en zit niet in de site. Staat hij lokaal geïnstalleerd, dan gebruikt de browser hem, anders Inter Tight. */
+    --hero-sans: 'Articulat CF', 'ArticulatCF-Medium', 'Inter Tight', system-ui, sans-serif;
+    --hero-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+    --frame: 1120px;
   }
 
-  .stars {
-    min-height: 100vh;
-    background-color: #060913;
-    color: #e6ecf7;
-    font-family: Inter, system-ui, sans-serif;
-    font-size: 16px;
-    line-height: 1.55;
-    background-image:
-      radial-gradient(1px 1px at 12% 18%, #ffffffb0 50%, transparent 51%),
-      radial-gradient(1px 1px at 68% 9%, #ffffff90 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 85% 42%, #a78bfa 50%, transparent 51%),
-      radial-gradient(1px 1px at 33% 61%, #ffffff80 50%, transparent 51%),
-      radial-gradient(1px 1px at 52% 34%, #ffffff70 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 7% 78%, #2fe6a0 50%, transparent 51%),
-      radial-gradient(1px 1px at 91% 83%, #ffffff90 50%, transparent 51%),
-      radial-gradient(600px 400px at 80% 0%, #1b1440 0%, transparent 70%);
-    background-size:
-      520px 520px,
-      520px 520px,
-      520px 520px,
-      520px 520px,
-      520px 520px,
-      520px 520px,
-      520px 520px,
-      100% 100%;
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131313;
+      --surface: #171717;
+      --fg: #f5f5f5;
+      --muted: #a3a3a3;
+      --faint: #525252;
+      --line: #262626;
+      --link: #51a2ff;
+      --link-hover: #8ec5ff;
+      --btn: #f5f5f5;
+      --btn-fg: #0a0a0a;
+      --btn-hover: #e5e5e5;
+      --row-hover: #1c1c1c;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  /* Menulinks scrollen rustig naar beneden, behalve bij minder beweging */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  section[id] {
+    scroll-margin-top: 16px;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.5 var(--hero-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  p,
+  ul,
+  ol,
+  figure {
+    margin: 0;
+  }
+
+  ul,
+  ol {
+    padding: 0;
+    list-style: none;
   }
 
   a {
-    color: #2fe6a0;
+    color: var(--link);
+    text-underline-offset: 3px;
   }
 
-  a:hover {
-    color: #7ef2c4;
+  @media (hover: hover) {
+    a:hover {
+      color: var(--link-hover);
+    }
   }
 
-  /* Duidelijke focusrand voor toetsenbordgebruikers, het design heeft er zelf geen */
   :focus-visible {
-    outline: 2px solid #2fe6a0;
+    outline: 2px solid var(--link);
     outline-offset: 3px;
   }
 
@@ -83,8 +137,80 @@ const faviconUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`;
     display: none !important;
   }
 
-  .mono {
-    font-family: 'JetBrains Mono', monospace;
+  .gutter {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  .container {
+    max-width: var(--frame);
+    margin: 0 auto;
+  }
+
+  .container > .block + .block {
+    border-top: 1px solid var(--line);
+  }
+
+  .col {
+    max-width: 880px;
+    margin: 0 auto;
+  }
+
+  .block {
+    padding-block: 80px;
+  }
+
+  .block-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 40px;
+  }
+
+  .block-text h2 {
+    font: 500 32px/1.2 var(--hero-sans);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .block-text p:not(.eyebrow) {
+    color: var(--muted);
+    max-width: 60ch;
+    margin-top: 8px;
+  }
+
+  .eyebrow {
+    font: 500 12px/1.5 var(--hero-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--line);
+    font: 400 14px/1.5 var(--mono);
+    color: var(--muted);
+  }
+
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .skip-link {
@@ -92,15 +218,24 @@ const faviconUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`;
     left: 16px;
     top: -60px;
     z-index: 10;
-    padding: 10px 16px;
-    border-radius: 8px;
-    background: #2fe6a0;
-    color: #04130d;
-    font-family: Inter, system-ui, sans-serif;
-    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--btn);
+    color: var(--btn-fg);
+    font-weight: 700;
   }
 
   .skip-link:focus {
     top: 16px;
+  }
+
+  @media (max-width: 760px) {
+    .block {
+      padding-block: 40px;
+    }
+
+    .block-text h2 {
+      font-size: 24px;
+    }
   }
 </style>

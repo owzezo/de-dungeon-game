@@ -1,6 +1,5 @@
 ---
-import TerminalWindow from './TerminalWindow.astro';
-import { formatDate, toIsoDate } from '../lib/releases.mjs';
+import gameScreenshot from '../assets/game.jpg';
 import type { Release } from '../lib/types';
 
 interface Props {
@@ -8,109 +7,625 @@ interface Props {
 }
 
 const { release } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const defaultDownload = release?.downloads.windows;
 // Alleen de links gaan naar het script, de checksums tonen we niet op de site
 const downloadUrls = Object.fromEntries(
   Object.entries(release?.downloads ?? {}).flatMap(([platform, download]) => (download ? [[platform, download.url]] : [])),
 );
+
+// Agent heeft nog geen echte clip, die gebruikt de screenshot
+const steps = [
+  {
+    id: 'verkennen',
+    label: 'Verkennen',
+    title: 'Verken een oneindig grote dungeon',
+    text: 'Met de pijltjes loop je door gangen en kamers. Overal liggen kisten en lopen ratten rond.',
+    scene: 'map',
+  },
+  {
+    id: 'samen',
+    label: 'Samen',
+    title: 'Speel samen in één wereld',
+    text: 'Iedereen loopt in dezelfde dungeon. In de chat zie je wie er online is en wat ze doen.',
+    scene: 'chat',
+  },
+  {
+    id: 'agent',
+    label: 'Agent',
+    title: 'Laat je agent voor je spelen',
+    text: 'Edit je eigen script en laat een agent acties voor je uitvoeren terwijl je weg bent!',
+    scene: 'agent',
+  },
+  {
+    id: 'a11y',
+    label: 'A11y',
+    title: 'Speel met een schermlezer',
+    text: 'Ingebouwde ondersteuning voor schermlezers. Komt binnenkort!',
+    scene: 'a11y',
+  },
+];
 ---
 
-<section id="download" class="hero">
-  <div class="intro">
-    {
-      release && (
-        <p class="eyebrow mono">
-          Nieuwste versie · v{release.version} · <time datetime={toIsoDate(release.date)}>{formatDate(release.date)}</time>
-        </p>
-      )
-    }
-    <h1 class="mono">Beleef een dungeon-avontuur tussen de sterren, gewoon in je terminal.</h1>
-    <p class="lead">
-      Speel samen in één wereld, laat je eigen agent het avontuur voor je aangaan en pak de draad weer op waar je was gebleven.
-    </p>
-    {
-      release ? (
-        <div class="actions">
-          <a
-            class="download-button"
-            href={defaultDownload?.url ?? '#versies'}
-            data-download-button
-            data-downloads={JSON.stringify(downloadUrls)}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>
-            Download voor <span data-os-name>Windows</span>
-          </a>
+<section id="download" aria-labelledby="hero-title">
+  <div class="media" data-clip-hero>
+    <div class="stage" role="button" tabindex="0" aria-pressed="false" aria-label="Clip pauzeren" data-stage>
+      <span class="state-icon" aria-hidden="true">
+        <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z" /></svg>
+        <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+      </span>
+      <div class="clip on" data-scene="map">
+        <video class="fill" muted loop playsinline preload="auto" poster={`${base}/clips/verkennen.jpg`} aria-hidden="true">
+          <source src={`${base}/clips/verkennen.webm`} type="video/webm" />
+          <source src={`${base}/clips/verkennen.mp4`} type="video/mp4" />
+        </video>
+      </div>
+      <div class="clip" data-scene="chat">
+        <video class="fill" muted loop playsinline preload="auto" poster={`${base}/clips/samen.jpg`} aria-hidden="true">
+          <source src={`${base}/clips/samen.webm`} type="video/webm" />
+          <source src={`${base}/clips/samen.mp4`} type="video/mp4" />
+        </video>
+      </div>
+      <div class="clip" data-scene="agent">
+        <img class="fill dim" src={gameScreenshot.src} alt="" loading="lazy" />
+        <div class="tui tui-edit" aria-hidden="true">
+          <div class="tl">zoek-kist.script</div>
+          <div class="tui-body" data-tui-edit></div>
         </div>
-      ) : (
-        <p class="lead">Er is nog geen versie uitgebracht. Kom snel terug!</p>
-      )
-    }
+        <div class="tui tui-input" aria-hidden="true">
+          <div class="tui-body"><span class="prompt">&gt;</span> <span data-tui-cmd></span><span class="caret"></span></div>
+        </div>
+      </div>
+      <div class="clip" data-scene="a11y">
+        <img class="fill dim" src={gameScreenshot.src} alt="" loading="lazy" />
+        <div class="tui tui-edit tui-reader" aria-hidden="true">
+          <div class="tl">schermlezer <span class="soon">binnenkort</span></div>
+          <div class="tui-body" data-tui-reader></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass">
+      <h1 id="hero-title">Een dungeon&#8209;game die je samen speelt in je terminal</h1>
+      <div class="step" role="tabpanel" id="hero-panel" aria-labelledby={`tab-${steps[0].id}`}>
+        {
+          steps.map((step, index) => (
+            <div class:list={['step-item', { 'is-hidden': index !== 0 }]} data-step-item={index}>
+              <p class="step-title">{step.title}</p>
+              <p class="step-text">{step.text}</p>
+            </div>
+          ))
+        }
+      </div>
+      {
+        release ? (
+          <div class="actions">
+            <a
+              class="g-btn"
+              href={defaultDownload?.url ?? '#versies'}
+              data-download-button
+              data-downloads={JSON.stringify(downloadUrls)}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>
+              <span>Download voor <span data-os-name>Windows</span></span>
+            </a>
+          </div>
+          <p class="others">
+            <a href="#installeren">Andere systemen en versies</a>
+          </p>
+        ) : (
+          <p class="step-text">Er is nog geen versie uitgebracht. Kom snel terug!</p>
+        )
+      }
+      <div class="grow"></div>
+      <div class="tabs" role="tablist" aria-label="Wat je in de game doet">
+        {
+          steps.map((step, index) => (
+            <button
+              class="tab"
+              role="tab"
+              type="button"
+              id={`tab-${step.id}`}
+              aria-selected={index === 0 ? 'true' : 'false'}
+              tabindex={index === 0 ? 0 : -1}
+              aria-controls="hero-panel"
+              data-scene={step.scene}
+              data-label={step.label}
+            >
+              <span class="tab-label" data-tab-label>{`0${index + 1} ${step.label}`}</span>
+              <span class="bar"><i></i></span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
   </div>
-  <TerminalWindow />
+
 </section>
 
 <style>
-  .hero {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 48px;
-    align-items: center;
-    padding: 88px 0 72px;
+  /*
+   * Groot scherm: het mediavlak is zo hoog als past, de clip staat rechts in zijn eigen 16:10 vlak
+   * en is dus altijd helemaal te zien. Het glaspaneel vult links de rest.
+   * Klein scherm: clip bovenaan over de hele breedte, het paneel eronder.
+   */
+  .media {
+    --video-bg: #03060b;
+    /* hoogte: past op het scherm en laat links altijd 380px over voor het paneel */
+    --h: max(440px, min(62.5vw, calc((100vw - 380px) / 1.6), calc(100svh - 140px)));
+    position: relative;
+    overflow: hidden;
+    height: var(--h);
+    background: var(--video-bg);
+    color: #fafafa;
+    isolation: isolate;
   }
 
-  .intro {
-    flex: 1 1 460px;
-    min-width: 0;
+  .stage {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    aspect-ratio: 16 / 10;
+  }
+
+  .stage {
+    cursor: pointer;
+  }
+
+  .stage:focus-visible {
+    outline-offset: -4px;
+  }
+
+  /* Rondje in het midden dat laat zien of de clip loopt of stilstaat */
+  .state-icon {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    top: 50%;
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgb(3 6 11 / 0.7);
+    color: #fafafa;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+
+  .state-icon svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .stage .icon-play,
+  .stage[aria-pressed='true'] .icon-pause {
+    display: none;
+  }
+
+  .stage[aria-pressed='true'] .icon-play {
+    display: block;
+  }
+
+  .stage[aria-pressed='true'] .state-icon,
+  .stage:focus-visible .state-icon {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .stage:hover .state-icon {
+      opacity: 1;
+    }
+  }
+
+  .clip {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    filter: blur(16px);
+    transform: scale(1.04);
+    transition:
+      opacity 0.8s ease,
+      filter 0.8s ease,
+      transform 1.1s ease;
+  }
+
+  .clip.on {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .dim {
+    filter: brightness(0.4) blur(3px);
+  }
+
+  /* Nagebootste panelen voor zolang er geen echte clip is: rustig, eenkleurig, in Terminus */
+  .tui {
+    position: absolute;
+    z-index: 2;
+    right: 6%;
+    width: 46%;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 6px;
+    background: #0b0c0f;
+    font: 400 18px/1.4 var(--term);
+    color: #c8c8c8;
+    overflow: hidden;
+  }
+
+  .tl {
+    padding: 6px 12px;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    color: #7d8088;
+  }
+
+  .soon {
+    margin-left: 8px;
+    color: #5c5f66;
+  }
+
+  .tui-body {
+    padding: 10px 12px;
+  }
+
+  .tui-edit {
+    top: 12%;
+  }
+
+  .tui-edit [data-tui-edit],
+  .tui-edit [data-tui-reader] {
+    min-height: calc(7 * 1.4em + 20px);
+  }
+
+  .tui-input {
+    bottom: 10%;
+  }
+
+  .prompt {
+    color: #5c5f66;
+  }
+
+  .caret {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.05em;
+    vertical-align: -2px;
+    background: #c8c8c8;
+    animation: blink 1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .tui :global(.row) {
+    display: grid;
+    grid-template-columns: 2.2em 1fr;
+    animation: line-in 0.25s ease both;
+  }
+
+  @keyframes line-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .tui :global(.no) {
+    color: #4a4d54;
+  }
+  .tui :global(.cm) {
+    color: #6b6e76;
+  }
+  .tui :global(.kw) {
+    color: #e6e6e6;
+  }
+  .tui :global(.arg) {
+    color: #8d9099;
+  }
+
+  /* Glaspaneel, tegen de linkerrand aan zodat er geen randjes van de game omheen steken */
+  .glass {
+    position: absolute;
+    z-index: 4;
+    inset: 0 auto 0 0;
+    width: calc(100% - var(--h) * 1.6);
+    max-width: 560px;
+    padding: 40px 24px 24px max(16px, env(safe-area-inset-left, 0px));
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 24px;
+    border-right: 1px solid rgb(255 255 255 / 0.08);
+    background: rgb(3 6 11 / 0.6);
+    -webkit-backdrop-filter: blur(28px) saturate(140%);
+    backdrop-filter: blur(28px) saturate(140%);
   }
 
-  .eyebrow {
-    margin: 0;
-    font-size: 14px;
-    color: #2fe6a0;
+  .grow {
+    flex: 1;
   }
 
+  .eyebrow-g {
+    font: 500 12px/1.5 var(--hero-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgb(250 250 250 / 0.62);
+  }
+
+  /* De vaste zin is klein, de titel van de stap eronder is de grote kop */
   h1 {
-    margin: 0;
-    /* Op smalle schermen kleiner, anders past "dungeon-avontuur" niet */
-    font-size: clamp(30px, 7vw, 46px);
-    line-height: 1.15;
-    font-weight: 700;
-  }
-
-  .lead {
-    margin: 0;
-    font-size: 18px;
-    color: #b4bfd6;
-    max-width: 520px;
+    font: 500 16px/1.4 var(--hero-sans);
+    color: rgb(250 250 250 / 0.66);
+    text-wrap: balance;
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 8px 16px;
     align-items: center;
-    padding-top: 8px;
   }
 
-  .download-button {
+  .g-btn {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    min-height: 52px;
-    padding: 0 28px;
-    background: #2fe6a0;
-    color: #04130d;
-    font-weight: 600;
-    font-size: 17px;
+    gap: 8px;
+    border-radius: 999px;
+    padding: 8px 24px;
+    background: #fafafa;
+    color: #0a0a0a;
+    font: 600 14px/1.2 var(--hero-sans);
     text-decoration: none;
-    border-radius: 8px;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s,
+      transform 0.1s;
   }
 
-  .download-button:hover {
-    color: #04130d;
-    background: #7ef2c4;
+  .g-btn svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+
+  .g-btn:active {
+    transform: scale(0.97);
+  }
+
+  .others {
+    margin-top: -8px;
+    color: rgb(250 250 250 / 0.66);
+    font: 400 14px/1.5 var(--hero-sans);
+  }
+
+  .others a {
+    color: rgb(250 250 250 / 0.85);
+  }
+
+
+  @media (hover: hover) {
+    .g-btn:hover {
+      background: #e5e5e5;
+      color: #0a0a0a;
+    }
+
+    .others a:hover {
+      color: #fafafa;
+    }
+
+    .tab:hover {
+      color: rgb(250 250 250 / 0.85);
+    }
+
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(max-content, 1fr));
+    gap: 12px;
+  }
+
+  .tab {
+    appearance: none;
+    min-width: 0;
+    border: 0;
+    background: none;
+    padding: 8px 0 0;
+    cursor: pointer;
+    color: rgb(250 250 250 / 0.6);
+    font: 500 14px/1.2 var(--hero-sans);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: color 0.2s;
+  }
+
+  .tab-label {
+    overflow: hidden;
+    text-overflow: clip;
+    white-space: nowrap;
+  }
+
+  .bar {
+    position: relative;
+    height: 2px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: rgb(255 255 255 / 0.16);
+  }
+
+  .bar i {
+    position: absolute;
+    inset: 0;
+    transform-origin: left;
+    transform: scaleX(0);
+    background: #fafafa;
+  }
+
+  .tab[aria-selected='true'] {
+    color: #fafafa;
+  }
+
+  .tab[aria-selected='true'] .bar i {
+    animation: fill var(--duration, 6500ms) linear forwards;
+  }
+
+  .media.paused .tab[aria-selected='true'] .bar i {
+    animation: none;
+    transform: scaleX(1);
+  }
+
+  @keyframes fill {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Alle stappen in dezelfde cel, zo is het vak altijd zo hoog als de langste stap */
+  .step {
+    display: grid;
+  }
+
+  .step-item {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .step-item.is-hidden {
+    visibility: hidden;
+  }
+
+  .step-item.in {
+    animation: step-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .step-item.out {
+    animation: step-out 0.4s ease both;
+  }
+
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+      filter: blur(4px);
+    }
+  }
+
+  @keyframes step-out {
+    to {
+      opacity: 0;
+      transform: translateY(-14px);
+      filter: blur(4px);
+    }
+  }
+
+  /* Onder de vaste kop wisselt de stap mee met de tab */
+  .step .step-title {
+    color: #fafafa;
+    font: 500 32px/1.2 var(--hero-sans);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .step-text {
+    margin-top: 8px;
+    color: rgb(250 250 250 / 0.66);
+    font: 400 16px/1.5 var(--hero-sans);
+  }
+
+  @media (max-width: 1100px) {
+    .media {
+      height: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: auto;
+    }
+
+    .glass {
+      position: static;
+      width: auto;
+      max-width: none;
+      padding: 24px max(16px, env(safe-area-inset-right, 0px)) 32px max(16px, env(safe-area-inset-left, 0px));
+      border-right: 0;
+      border-top: 1px solid rgb(255 255 255 / 0.08);
+      background: var(--video-bg);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .grow {
+      display: none;
+    }
+
+    .step .step-title {
+      font-size: 24px;
+    }
+
+    .tui {
+      font-size: 13px;
+      right: 4%;
+      width: 64%;
+    }
+
+    .tl,
+    .tui-body {
+      padding: 4px 8px;
+    }
+
+    .tui-edit {
+      top: 8%;
+    }
+
+    .tui-edit [data-tui-edit],
+    .tui-edit [data-tui-reader] {
+      min-height: 0;
+    }
+
+    .tui-input {
+      bottom: 6%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .clip,
+    .clip.on {
+      transition: opacity 0.2s;
+      filter: none;
+      transform: none;
+    }
+
+    .bar i,
+    .caret,
+    .step-item.in,
+    .step-item.out,
+    .tui :global(.row) {
+      animation: none !important;
+    }
+
+    .tab[aria-selected='true'] .bar i {
+      transform: scaleX(1);
+    }
   }
 </style>

@@ -1,23 +1,28 @@
-<header class="site-header">
+<header class="site-header gutter">
   <div class="inner">
-    <a href="#top" class="logo mono">&gt; DungeonGame<span class="cursor" aria-hidden="true">_</span></a>
+    <!-- Ingeklapt staat er MTDG(E), bij hover klapt de volledige naam uit -->
+    <a href="#top" class="wordmark" aria-label="MTDG(E), Modern Times Dungeon Game Engine">
+      <span aria-hidden="true">
+        <span class="ini">M</span><span class="rest">odern </span><span class="ini">T</span><span class="rest">imes </span><span class="ini">D</span><span class="rest">ungeon </span><span class="ini">G</span><span class="rest">ame </span><span class="engine">(<span class="ini">E</span><span class="rest">ngine</span>)</span>
+      </span>
+    </a>
     <nav aria-label="Hoofdmenu">
-      <a href="#download">Download</a>
+      <a href="#installeren">Installeren</a>
       <a href="#patchnotes">Patch notes</a>
-      <a href="#versies">Oudere versies</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#versies">Alle versies</a>
     </nav>
   </div>
 </header>
 
 <style>
   .site-header {
-    border-bottom: 1px solid #1c2742;
+    border-bottom: 1px solid var(--line);
   }
 
+  /* Over de hele breedte, zodat het logo gelijk staat met de tekst in de hero */
   .inner {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 20px 32px;
+    padding-block: 16px;
     display: flex;
     flex-wrap: wrap;
     gap: 16px;
@@ -25,30 +30,76 @@
     justify-content: space-between;
   }
 
-  .logo {
-    font-weight: 700;
-    font-size: 20px;
-    color: #e6ecf7;
+  /* Alles in dezelfde kleur, de beginletters vet: zo zie je waar MTDG(E) voor staat */
+  .wordmark {
+    font: 400 20px/1.2 var(--hero-sans);
+    letter-spacing: -0.02em;
+    color: var(--fg);
     text-decoration: none;
+    white-space: nowrap;
   }
 
-  .cursor {
-    color: #2fe6a0;
+  .ini {
+    font-weight: 700;
+  }
+
+  .rest {
+    display: inline-block;
+    max-width: 0;
+    overflow: hidden;
+    vertical-align: bottom;
+    white-space: pre;
+    opacity: 0;
+    transition:
+      max-width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.6s;
+  }
+
+  /* De woorden klappen na elkaar uit; beginletters en rest wisselen elkaar af, dus de rest staat op plek 2, 4, 6 en 8 */
+  .rest:nth-of-type(4) {
+    transition-delay: 0.08s;
+  }
+
+  .rest:nth-of-type(6) {
+    transition-delay: 0.16s;
+  }
+
+  .rest:nth-of-type(8) {
+    transition-delay: 0.24s;
+  }
+
+  .engine .rest {
+    transition-delay: 0.32s;
+  }
+
+  .wordmark:hover .rest,
+  .wordmark:focus-visible .rest {
+    max-width: 6em;
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rest {
+      transition: none;
+    }
   }
 
   nav {
     display: flex;
     flex-wrap: wrap;
     gap: 24px;
-    font-size: 15px;
+    font-size: 14px;
   }
 
   nav a {
-    color: #b4bfd6;
+    color: var(--fg);
     text-decoration: none;
   }
 
-  nav a:hover {
-    color: #e6ecf7;
+  @media (hover: hover) {
+    nav a:hover {
+      color: var(--link);
+      text-decoration: underline;
+    }
   }
 </style>

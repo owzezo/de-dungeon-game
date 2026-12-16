@@ -6,41 +6,81 @@ import Hero from '../components/Hero.astro';
 import InstallSteps from '../components/InstallSteps.astro';
 import LatestPatchNotes from '../components/LatestPatchNotes.astro';
 import OlderVersions from '../components/OlderVersions.astro';
+import Roadmap from '../components/Roadmap.astro';
 import { sortReleasesNewestFirst } from '../lib/releases.mjs';
 
 const entries = await getCollection('releases');
 // Sorteren op versienummer en niet op datum, zodat een late bugfix voor een oude versie niet bovenaan komt
 const releases = sortReleasesNewestFirst(entries.map((entry) => ({ version: entry.data.version, entry }))).map(
-  ({ entry }) => ({ data: entry.data, body: entry.body }),
+  ({ entry }) => entry,
 );
 const [latest, ...older] = releases;
 ---
 
 <Layout
-  title="DungeonGame downloads"
-  description="Download DungeonGame, een dungeon-avontuur in je terminal, voor Windows, macOS en Linux en lees de patch notes."
+  title="Modern Times Dungeon Game"
+  description="Download Modern Times Dungeon Game, een dungeon-game die je samen speelt in je terminal, voor Windows, macOS en Linux."
 >
   <Header />
   <main id="top" tabindex="-1">
     <Hero release={latest?.data} />
-    <InstallSteps />
-    {latest && <LatestPatchNotes release={latest.data} body={latest.body} />}
-    <OlderVersions releases={older} />
+    <div class="gutter">
+      <div class="container">
+        <InstallSteps release={latest?.data} />
+        {latest && <LatestPatchNotes entry={latest} />}
+        <Roadmap />
+        <OlderVersions releases={older} />
+      </div>
+    </div>
   </main>
+  <footer class="gutter">
+    <div class="foot">
+      <span>Modern Times Dungeon Game</span>
+      <a class="switch" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/oud/`}>Bekijk het oude ontwerp</a>
+    </div>
+  </footer>
 </Layout>
 
 <script>
   import '../scripts/os-adapt';
+  import '../scripts/clip-hero';
 </script>
 
 <style>
-  main {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 0 32px 48px;
-  }
-
   main:focus {
     outline: none;
+  }
+
+  footer {
+    border-top: 1px solid var(--line);
+  }
+
+  .switch {
+    padding: 8px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--fg);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .switch:hover {
+      border-color: var(--fg);
+      color: var(--fg);
+    }
+  }
+
+  .foot {
+    max-width: var(--frame);
+    margin: 0 auto;
+    padding-block: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--muted);
   }
 </style>
