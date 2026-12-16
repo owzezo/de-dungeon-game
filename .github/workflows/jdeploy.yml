@@ -20,6 +20,23 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
+  # jDeploy geeft de Mac-installer als tgz, in een dmg hoeft niemand meer uit te pakken
+  mac-dmg:
+    needs: publish
+    runs-on: macos-latest
+    steps:
+      - run: |
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern '*Installer-mac-*.tgz'
+          for tgz in *Installer-mac-*.tgz; do
+            stage="stage-${tgz%.tgz}"
+            mkdir "$stage"
+            tar xzf "$tgz" -C "$stage"
+            hdiutil create -volname "De Dungeon Game Installer" -srcfolder "$stage"/* -format UDZO "${tgz%.tgz}.dmg"
+          done
+          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber *.dmg
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   appimage:
     needs: publish
     if: ${{ !failure() && !cancelled() }}
