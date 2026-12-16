@@ -160,8 +160,9 @@ export function formatPatchNotes(notes) {
 const ASSET_PATTERNS = {
   windows: /-win-x64-[^/]*\.exe$/i,
   'windows-arm64': /-win-arm64-[^/]*\.exe$/i,
-  'macos-arm64': /-mac-arm64-[^/]*\.tgz$/i,
-  'macos-x64': /-mac-x64-[^/]*\.tgz$/i,
+  // De dmg komt uit onze eigen workflowstap, oudere releases hebben alleen de tgz
+  'macos-arm64': [/-mac-arm64-[^/]*\.dmg$/i, /-mac-arm64-[^/]*\.tgz$/i],
+  'macos-x64': [/-mac-x64-[^/]*\.dmg$/i, /-mac-x64-[^/]*\.tgz$/i],
   linux: /-linux-x64-[^/]*\.tar\.gz$/i,
   'linux-arm64': /-linux-arm64-[^/]*\.tar\.gz$/i,
 };
@@ -181,7 +182,8 @@ export function pickDownloads(assets, version) {
   /** @type {Partial<Record<string, Download>>} */
   const downloads = {};
   for (const platform of PLATFORMS) {
-    const asset = assets.find((candidate) => ASSET_PATTERNS[platform].test(candidate.name));
+    const patterns = [ASSET_PATTERNS[platform]].flat();
+    const asset = patterns.map((pattern) => assets.find((candidate) => pattern.test(candidate.name))).find(Boolean);
     if (!asset || !isAllowedDownloadUrl(asset.browser_download_url, version)) {
       continue;
     }
