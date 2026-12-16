@@ -1,0 +1,94 @@
+---
+import { SECTION_KEYS, SECTION_LABELS } from '../../lib/releases.mjs';
+
+interface Props {
+  notes: { nieuw: string[]; verbeterd: string[]; opgelost: string[] };
+  compact?: boolean;
+}
+
+const { notes, compact = false } = Astro.props;
+const sections = SECTION_KEYS.filter((key) => notes[key].length > 0);
+---
+
+{
+  sections.length === 0 ? (
+    <p class="empty">Voor deze versie zijn nog geen patch notes geschreven.</p>
+  ) : (
+    <div class:list={['cards', { compact }]}>
+      {sections.map((key) => (
+        <div class="card">
+          <span class:list={['badge', key]}>{SECTION_LABELS[key]}</span>
+          <ul>
+            {notes[key].map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+<style>
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: #0c1222;
+    border: 1px solid #1c2742;
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .compact {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .compact .card {
+    background: #060913;
+    padding: 18px;
+  }
+
+  .badge {
+    align-self: flex-start;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .nieuw {
+    background: #22301f;
+    color: #9fd68f;
+  }
+
+  .verbeterd {
+    background: #1d2a38;
+    color: #8fc0f0;
+  }
+
+  .opgelost {
+    background: #352318;
+    color: #f0b48a;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 18px;
+    color: #b4bfd6;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .empty {
+    margin: 0;
+    color: #8e9ab5;
+  }
+</style>
