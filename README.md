@@ -27,4 +27,4 @@ We ontwikkelen de game in GitLab. Deze GitHub repository is een mirror daarvan, 
 4. Als dat gelukt is, start de workflow [Website](.github/workflows/website.yml). Die haalt de releases op, controleert en bouwt de website en zet hem op GitHub Pages.
 5. De nieuwe versie staat bovenaan op de website.
 
-Stap 4 en 5 werken werkt nu nog niet omdat github pages nog niet geconfigeerd is
+Stap 4 en 5 werken nu nog niet omdat github pages nog niet geconfigeerd is
