@@ -6,14 +6,16 @@ export const REPOSITORY = 'owzezo/de-dungeon-game';
 export const DOWNLOAD_URL_PREFIX = `https://github.com/${REPOSITORY}/releases/download/`;
 
 /** Volgorde waarin de downloads overal op de site staan */
-export const PLATFORMS = /** @type {const} */ (['windows', 'macos-arm64', 'macos-x64', 'linux']);
+export const PLATFORMS = /** @type {const} */ (['windows', 'windows-arm64', 'macos-arm64', 'macos-x64', 'linux', 'linux-arm64']);
 
 /** @type {Record<string, string>} */
 export const PLATFORM_LABELS = {
   windows: 'Windows',
+  'windows-arm64': 'Windows (ARM64)',
   'macos-arm64': 'macOS (Apple Silicon)',
   'macos-x64': 'macOS (Intel)',
   linux: 'Linux',
+  'linux-arm64': 'Linux (ARM64)',
 };
 
 export const SECTION_KEYS = /** @type {const} */ (['nieuw', 'verbeterd', 'opgelost']);
@@ -157,9 +159,11 @@ export function formatPatchNotes(notes) {
 // jDeploy zet het platform en de architectuur in de bestandsnaam, bijvoorbeeld De.Dungeon.Game.Installer-win-x64-1.0.1_26HQ.exe
 const ASSET_PATTERNS = {
   windows: /-win-x64-[^/]*\.exe$/i,
+  'windows-arm64': /-win-arm64-[^/]*\.exe$/i,
   'macos-arm64': /-mac-arm64-[^/]*\.tgz$/i,
   'macos-x64': /-mac-x64-[^/]*\.tgz$/i,
   linux: /-linux-x64-[^/]*\.tar\.gz$/i,
+  'linux-arm64': /-linux-arm64-[^/]*\.tar\.gz$/i,
 };
 
 /**
