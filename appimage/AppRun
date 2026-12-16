@@ -1,0 +1,22 @@
+#!/bin/sh
+appDir="$(dirname "$(readlink -f "$0")")"
+
+# Bij dubbelklikken is er geen terminal, dan starten we de AppImage opnieuw in een terminal
+if [ ! -t 0 ] && [ -z "$DUNGEONGAME_IN_TERMINAL" ] && [ -n "$APPIMAGE" ]; then
+  export DUNGEONGAME_IN_TERMINAL=1
+  for terminal in x-terminal-emulator gnome-terminal konsole kitty ghostty alacritty foot wezterm xfce4-terminal xterm; do
+    command -v "$terminal" > /dev/null || continue
+    case "$terminal" in
+      gnome-terminal) exec gnome-terminal -- "$APPIMAGE" "$@" ;;
+      kitty | foot) exec "$terminal" "$APPIMAGE" "$@" ;;
+      wezterm) exec wezterm start -- "$APPIMAGE" "$@" ;;
+      *) exec "$terminal" -e "$APPIMAGE" "$@" ;;
+    esac
+  done
+  exit 1
+fi
+
+saveFolder="${XDG_DATA_HOME:-$HOME/.local/share}/DungeonGame"
+mkdir -p "$saveFolder"
+cd "$saveFolder" || exit 1
+exec "$appDir/usr/lib/runtime/bin/java" -cp "$appDir/usr/lib/app/*" nl.schoolproject.DungeonGame.Main "$@"
