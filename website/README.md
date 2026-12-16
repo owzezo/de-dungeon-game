@@ -39,7 +39,7 @@ Kies een van deze twee manieren:
 - **In de GitHub Release.** Bewerk de release op GitHub en zet de notes in de beschrijving met de koppen hieronder. Het opslaan start de workflow opnieuw.
 - **Als bestand in GitLab.** Download het artifact `release-markdown` (of draai `npm run sync-releases` lokaal), vul de patch notes in en commit `website/src/content/releases/vX.Y.Z.md` in GitLab. Een bestand dat in de repo staat gaat altijd voor op de GitHub Release, ook voor de downloadlinks.
 
-De patch notes gebruiken altijd deze drie koppen. Alleen opsommingstekens onder deze koppen komen op de site, een lege sectie wordt niet getoond.
+De site laat het hele markdownbestand zien, dus vet, links, `code` en plaatjes werken ook. Gebruik voor de secties deze drie koppen, elke kop komt links naast zijn lijst te staan.
 
 ```md
 ## Nieuw

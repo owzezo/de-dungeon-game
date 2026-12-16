@@ -1,0 +1,140 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'releases'>;
+}
+
+const { entry } = Astro.props;
+// Het hele markdownbestand wordt gerenderd, dus vet, links en code werken ook
+const { Content } = await render(entry);
+const isEmpty = !entry.body?.trim();
+---
+
+{
+  isEmpty ? (
+    <p class="empty">Voor deze versie zijn nog geen patch notes geschreven.</p>
+  ) : (
+    <div class="prose">
+      <Content />
+    </div>
+  )
+}
+
+<style>
+  /* Kop links, lijst rechts: elke sectie uit het bestand wordt een rij */
+  .prose {
+    display: grid;
+    grid-template-columns: 144px minmax(0, 1fr);
+    gap: 0;
+    font-size: 16px;
+    color: var(--fg);
+  }
+
+  .prose > :global(*) {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .prose > :global(h1),
+  .prose > :global(h2),
+  .prose > :global(h3) {
+    grid-column: 1;
+    padding-top: 16px;
+    font: 500 12px/24px var(--hero-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+
+  .prose > :global(ul),
+  .prose > :global(ol),
+  .prose > :global(p) {
+    padding-block: 16px;
+  }
+
+  /* Lijn tussen de secties, behalve boven de eerste */
+  .prose > :global(h1:not(:first-child)),
+  .prose > :global(h2:not(:first-child)),
+  .prose > :global(h3:not(:first-child)),
+  .prose > :global(h1:not(:first-child) + *),
+  .prose > :global(h2:not(:first-child) + *),
+  .prose > :global(h3:not(:first-child) + *) {
+    border-top: 1px solid var(--line);
+  }
+
+  .prose :global(ul) {
+    list-style: none;
+    padding-left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .prose :global(ul li) {
+    position: relative;
+    padding-left: 20px;
+  }
+
+  .prose :global(ul li)::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: calc(0.75em - 3px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--faint);
+  }
+
+  .prose :global(code) {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    font: 400 14px/1.5 var(--mono);
+  }
+
+  .prose :global(img) {
+    max-width: 100%;
+    border-radius: 6px;
+  }
+
+  .empty {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  @media (max-width: 640px) {
+    .prose {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .prose > :global(h1),
+    .prose > :global(h2),
+    .prose > :global(h3) {
+      grid-column: 1;
+    }
+
+    .prose > :global(*) {
+      grid-column: 1;
+    }
+
+    .prose > :global(ul),
+    .prose > :global(ol) {
+      padding-left: 0;
+    }
+
+    .prose > :global(ul),
+    .prose > :global(ol),
+    .prose > :global(p) {
+      padding-top: 4px;
+    }
+
+    .prose > :global(h1:not(:first-child) + *),
+    .prose > :global(h2:not(:first-child) + *),
+    .prose > :global(h3:not(:first-child) + *) {
+      border-top: 0;
+    }
+  }
+</style>

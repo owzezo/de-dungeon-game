@@ -1,48 +1,71 @@
 ---
-import PatchNoteCards from './PatchNoteCards.astro';
-import { formatDate, parsePatchNotes, toIsoDate } from '../lib/releases.mjs';
-import type { Release } from '../lib/types';
+import type { CollectionEntry } from 'astro:content';
+import PatchNotesContent from './PatchNotesContent.astro';
+import { formatDate, toIsoDate } from '../lib/releases.mjs';
 
 interface Props {
-  release: Release;
-  body: string | undefined;
+  entry: CollectionEntry<'releases'>;
 }
 
-const { release, body } = Astro.props;
+const { entry } = Astro.props;
+const release = entry.data;
 ---
 
-<section id="patchnotes" class="patchnotes" aria-labelledby="patchnotes-title">
-  <div class="heading">
-    <h2 id="patchnotes-title" class="mono">Nieuw in v{release.version}</h2>
-    <time datetime={toIsoDate(release.date)}>{formatDate(release.date)}</time>
+<section id="patchnotes" class="block col" aria-labelledby="patchnotes-title">
+  <div class="block-text">
+    <p class="eyebrow">Patch notes</p>
+    <h2 id="patchnotes-title">Nieuw in versie {release.version}</h2>
   </div>
-  <PatchNoteCards notes={parsePatchNotes(body)} />
+  <article class="panel release">
+    <header class="release-head">
+      <span class="version">v{release.version}</span>
+      <span class="badge">Nieuwste</span>
+      <time datetime={toIsoDate(release.date)}>{formatDate(release.date)}</time>
+    </header>
+    <div class="release-body">
+      <PatchNotesContent entry={entry} />
+    </div>
+  </article>
 </section>
 
 <style>
-  .patchnotes {
-    padding: 56px 0;
-    border-top: 1px solid #1c2742;
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-  }
-
-  .heading {
+  .release-head {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    align-items: baseline;
-    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--line);
   }
 
-  h2 {
-    margin: 0;
-    font-size: 30px;
+  .version {
+    font: 600 20px/1.2 var(--mono);
+  }
+
+  .badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    font: 500 12px/1.5 var(--hero-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
   }
 
   time {
+    margin-left: auto;
     font-size: 14px;
-    color: #8e9ab5;
+    color: var(--muted);
+  }
+
+  .release-body {
+    padding: 8px 24px 16px;
+  }
+
+  @media (max-width: 640px) {
+    .release-head,
+    .release-body {
+      padding-inline: 16px;
+    }
   }
 </style>
