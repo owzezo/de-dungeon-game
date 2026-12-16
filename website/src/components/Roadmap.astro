@@ -1,0 +1,213 @@
+---
+import { STATUS_LABELS, roadmap } from '../data/roadmap';
+
+// De lijn is gevuld tot de stage waar nu aan gewerkt wordt
+const currentIndex = roadmap.findIndex((milestone) => milestone.status !== 'klaar');
+const filledUpTo = currentIndex === -1 ? roadmap.length : currentIndex + 0.5;
+---
+
+<section id="roadmap" class="block col" aria-labelledby="roadmap-title">
+  <div class="block-text">
+    <h2 id="roadmap-title">Roadmap</h2>
+  </div>
+
+  <div class="timeline" style={`--progress: ${filledUpTo / roadmap.length}`}>
+    <span class="track" aria-hidden="true"><span class="fill"></span></span>
+    <ol>
+      {
+        roadmap.map((milestone) => (
+          <li class:list={['milestone', milestone.status]}>
+            <div class="side">
+              <span class="label">{milestone.label}</span>
+              <span class="when">{milestone.when}</span>
+            </div>
+            <span class="node" aria-hidden="true" />
+            <div class="body">
+              <p class="status">{STATUS_LABELS[milestone.status]}</p>
+              <h3>{milestone.title}</h3>
+              <ul>
+                {milestone.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  /* Links de stage en de maand, in het midden de lijn, rechts wat erin komt */
+  .timeline {
+    --side: 160px;
+    --node: 16px;
+    --line-x: calc(var(--side) + 24px + var(--node) / 2);
+    position: relative;
+  }
+
+  /* Dubbele lijn, net als de muren in de game */
+  .track {
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: calc(var(--line-x) - 3px);
+    width: 6px;
+    border-inline: 1.5px solid var(--line);
+  }
+
+  .fill {
+    position: absolute;
+    top: 0;
+    left: -1.5px;
+    right: -1.5px;
+    height: calc(var(--progress) * 100%);
+    border-inline: 1.5px solid var(--fg);
+  }
+
+  ol {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .milestone {
+    display: grid;
+    grid-template-columns: var(--side) var(--node) minmax(0, 1fr);
+    gap: 0 24px;
+    align-items: start;
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+    gap: 4px;
+  }
+
+  .label {
+    font: 500 12px/1.5 var(--hero-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--fg);
+  }
+
+  .when {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* Vorm zegt de status: vol is klaar, half is bezig, gestreept is gepland */
+  .node {
+    position: relative;
+    z-index: 1;
+    margin-top: 2px;
+    width: var(--node);
+    height: var(--node);
+    border-radius: 50%;
+    border: 2px solid var(--fg);
+    background: var(--bg);
+  }
+
+  .klaar .node {
+    background: var(--fg);
+  }
+
+  .bezig .node {
+    border-color: var(--link);
+    background: linear-gradient(90deg, var(--link) 50%, var(--bg) 50%);
+    box-shadow:
+      0 0 0 4px var(--bg),
+      0 0 0 5px var(--link);
+  }
+
+  .gepland .node {
+    border-color: var(--faint);
+    border-style: dashed;
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .status {
+    font: 500 12px/1.5 var(--hero-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .bezig .status {
+    color: var(--link);
+  }
+
+  h3 {
+    font: 500 20px/1.2 var(--hero-sans);
+    letter-spacing: -0.01em;
+  }
+
+  ul {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  ul li {
+    display: grid;
+    grid-template-columns: 16px 1fr;
+    gap: 4px;
+  }
+
+  /* Tekens na de / worden niet voorgelezen */
+  ul li::before {
+    font-family: var(--mono);
+    color: var(--faint);
+    content: '·' / '';
+  }
+
+  .klaar ul li::before {
+    content: '✓' / '';
+    color: var(--fg);
+  }
+
+  .bezig ul li::before {
+    content: '›' / '';
+    color: var(--link);
+  }
+
+  /* Smal scherm: stage en maand boven de inhoud, lijn links */
+  @media (max-width: 640px) {
+    .timeline {
+      --line-x: calc(var(--node) / 2);
+    }
+
+    .milestone {
+      grid-template-columns: var(--node) minmax(0, 1fr);
+      gap: 4px 16px;
+    }
+
+    .side {
+      grid-column: 2;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .node {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .body {
+      grid-column: 2;
+    }
+  }
+</style>
