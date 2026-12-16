@@ -10,27 +10,11 @@ const { os } = Astro.props;
 // Simple Icons heeft geen Windows logo meer op verzoek van Microsoft, daarom tekenen we de vier vlakken zelf
 const windowsPath = 'M0 0h11.4v11.4H0zM12.6 0H24v11.4H12.6zM0 12.6h11.4V24H0zM12.6 12.6H24V24H12.6z';
 
-const icons = {
-  windows: { path: windowsPath, color: '#4cc2ff', tile: '#13304a' },
-  macos: { path: siApple.path, color: '#e6ecf7', tile: '#2a2f3a' },
-  linux: { path: siLinux.path, color: `#${siLinux.hex}`, tile: '#3a3214' },
+const paths = {
+  windows: windowsPath,
+  macos: siApple.path,
+  linux: siLinux.path,
 };
-
-const icon = icons[os];
 ---
 
-<span class="tile" style={`background: ${icon.tile}`} aria-hidden="true">
-  <svg width="14" height="14" viewBox="0 0 24 24" fill={icon.color} focusable="false"><path d={icon.path}></path></svg>
-</span>
-
-<style>
-  .tile {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 4px;
-    flex: none;
-  }
-</style>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d={paths[os]}></path></svg>

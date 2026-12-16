@@ -1,151 +1,406 @@
 ---
 import OsIcon from './OsIcon.astro';
+import type { Release } from '../lib/types';
 
-const tabs = [
-  { os: 'windows', label: 'Windows' },
-  { os: 'macos', label: 'macOS' },
-  { os: 'linux', label: 'Linux' },
+interface Props {
+  release: Release | undefined;
+}
+
+const { release } = Astro.props;
+const downloads = release?.downloads ?? {};
+
+// De installers komen van jDeploy: downloaden, openen en de installer volgen
+const systems = [
+  {
+    os: 'windows',
+    label: 'Windows',
+    files: [
+      { label: 'x64', url: downloads.windows?.url },
+      { label: 'ARM64', url: downloads['windows-arm64']?.url },
+    ],
+  },
+  {
+    os: 'macos',
+    label: 'macOS',
+    files: [
+      { label: 'Apple Silicon', url: downloads['macos-arm64']?.url },
+      { label: 'Intel', url: downloads['macos-x64']?.url },
+    ],
+  },
+  {
+    os: 'linux',
+    label: 'Linux',
+    files: [
+      { label: 'x64', url: downloads.linux?.url },
+      { label: 'ARM64', url: downloads['linux-arm64']?.url },
+    ],
+    note: 'Binnenkort ook als AppImage, die werkt op bijna elke distro.',
+  },
 ] as const;
-
-const step3 = {
-  windows: {
-    title: 'Melding van Windows?',
-    text: 'Kies bij "Windows heeft uw pc beveiligd" voor Meer informatie en daarna Toch uitvoeren.',
-  },
-  macos: {
-    title: 'Melding van macOS?',
-    text: 'Ga naar Systeeminstellingen → Privacy en beveiliging en kies Open toch.',
-  },
-  linux: {
-    title: 'Start het niet?',
-    text: 'Klik met rechts op het bestand en zet Uitvoeren als programma aan.',
-  },
-};
 ---
 
-<section id="installeren" class="install" aria-labelledby="install-title">
-  <h2 id="install-title" class="mono">Zo installeer je het</h2>
-  <div role="tablist" aria-label="Besturingssysteem" class="tabs">
+<section id="installeren" class="block col" aria-labelledby="install-title">
+  <div class="block-text">
+    <p class="eyebrow">Installeren</p>
+    <h2 id="install-title">Downloaden en spelen</h2>
+    <p>Download de installer voor jouw computer, open hem en volg de stappen. Daarna start je Modern Times Dungeon Game zoals elke andere app.</p>
+  </div>
+  <div class="compare">
     {
-      tabs.map((tab) => (
-        <button
-          type="button"
-          role="tab"
-          id={`tab-${tab.os}`}
-          aria-controls="install-steps"
-          aria-selected={tab.os === 'windows' ? 'true' : 'false'}
-          tabindex={tab.os === 'windows' ? 0 : -1}
-          data-os={tab.os}
-          class="tab"
-        >
-          <OsIcon os={tab.os} />
-          {tab.label}
-        </button>
+      systems.map((system) => (
+        <div class="panel system" data-system-os={system.os}>
+          <h3 class="panel-head">
+            <OsIcon os={system.os} />
+            {system.label}
+            <span class="yours" data-yours hidden>Jouw systeem</span>
+          </h3>
+          <div class="content">
+            <ol>
+              <li>
+                <span>
+                  <strong>Download</strong>
+                  <button class="pill open" type="button" data-open-dialog={`download-${system.os}`}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>
+                    Download
+                  </button>
+                </span>
+              </li>
+              <li>
+                <span>
+                  <strong>Open de installer</strong>
+                  Volg de stappen op het scherm.
+                </span>
+              </li>
+              <li>
+                <span>
+                  <strong>Spelen</strong>
+                  De game opent in een terminalvenster.
+                </span>
+              </li>
+            </ol>
+            {'note' in system && <p class="note">{system.note}</p>}
+          </div>
+        </div>
       ))
     }
   </div>
-  <ol id="install-steps" role="tabpanel" aria-labelledby="tab-windows" class="steps">
-    <li class="step">
-      <span class="number mono" aria-hidden="true">01</span>
-      <strong>Download</strong>
-      <span class="text">Klik op de downloadknop hierboven en bewaar het installatiebestand.</span>
-    </li>
-    <li class="step">
-      <span class="number mono" aria-hidden="true">02</span>
-      <strong>Open het bestand</strong>
-      <span class="text">Dubbelklik op het gedownloade bestand en volg de stappen.</span>
-    </li>
-    {
-      tabs.map((tab) => (
-        <li class="step" data-step-os={tab.os} hidden={tab.os !== 'windows'}>
-          <span class="number mono" aria-hidden="true">03</span>
-          <strong>{step3[tab.os].title}</strong>
-          <span class="text">{step3[tab.os].text}</span>
-        </li>
-      ))
-    }
-  </ol>
+
+  {
+    systems.map((system) => (
+      <dialog class="modal" id={`download-${system.os}`} aria-labelledby={`download-${system.os}-title`}>
+        <div class="modal-head">
+          <h3 id={`download-${system.os}-title`}>
+            <OsIcon os={system.os} />
+            Download voor {system.label}
+          </h3>
+          <button class="close" type="button" data-close-dialog aria-label="Sluiten">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="choices">
+          {system.files.map((file) =>
+            file.url ? (
+              <a class="choice" href={file.url}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>
+                {file.label}
+              </a>
+            ) : (
+              <span class="choice off">{file.label}</span>
+            ),
+          )}
+        </div>
+      </dialog>
+    ))
+  }
 </section>
 
+<script>
+  // Native dialog: focus blijft erin, Escape sluit, klik naast de modal sluit ook
+  document.querySelectorAll<HTMLButtonElement>('[data-open-dialog]').forEach((button) => {
+    const dialog = document.getElementById(button.dataset.openDialog ?? '');
+    if (!(dialog instanceof HTMLDialogElement)) {
+      return;
+    }
+    button.addEventListener('click', () => dialog.showModal());
+    dialog.querySelector('[data-close-dialog]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) {
+        dialog.close();
+      }
+    });
+  });
+</script>
+
 <style>
-  .install {
-    padding: 8px 0 64px;
+  .compare {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  .system {
+    min-width: 0;
+    transition:
+      transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.3s;
+  }
+
+  /* Het systeem van de bezoeker komt iets omhoog en krijgt een donkere rand */
+  .system.current {
+    transform: translateY(-8px);
+    border-color: var(--fg);
+    box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 10px 10px -5px rgb(0 0 0 / 0.04);
+  }
+
+  .yours {
+    margin-left: auto;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font: 500 12px/20px var(--hero-mono);
+  }
+
+  /* Alleen de knop van je eigen systeem is gevuld, de rest is een rand */
+  .compare:has(.current) .system:not(.current) .pill {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--fg);
+  }
+
+  .panel-head {
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    color: var(--fg);
+    font-weight: 400;
+  }
+
+  .content {
+    padding: 16px;
     display: flex;
     flex-direction: column;
-    gap: 28px;
-  }
-
-  h2 {
-    margin: 0;
-    font-size: 30px;
-  }
-
-  .tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 0 20px;
-    border-radius: 8px;
-    border: 1px solid #1c2742;
-    background: transparent;
-    color: #b4bfd6;
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .tab:hover {
-    color: #e6ecf7;
-  }
-
-  .tab[aria-selected='true'] {
-    border: 1px solid #2fe6a0;
-    background: #0d2a22;
-    color: #e6ecf7;
-    font-weight: 600;
-  }
-
-  .steps {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: 16px;
   }
 
-  .step {
-    box-sizing: border-box;
-    /* Min in plaats van vast, zodat lange tekst op smalle schermen niet buiten de kaart valt */
-    min-height: 200px;
-    background: #0c1222;
-    border: 1px solid #1c2742;
-    border-radius: 12px;
-    padding: 24px;
+  ol {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    text-align: center;
+    gap: 16px;
+    counter-reset: step;
   }
 
-  .number {
-    color: #2fe6a0;
-    font-weight: 700;
+  li {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 8px;
+    counter-increment: step;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  li::before {
+    content: counter(step);
+    font: 400 14px/1.5 var(--mono);
+    color: var(--muted);
+    text-align: right;
   }
 
   strong {
-    font-size: 17px;
+    display: block;
+    color: var(--fg);
+    font-weight: 500;
   }
 
-  .text {
-    color: #b4bfd6;
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--btn);
+    background: var(--btn);
+    color: var(--btn-fg);
+    font: 600 14px/1.2 var(--hero-sans);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      transform 0.1s;
+  }
+
+  .pill svg,
+  .choice svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+
+  .pill:active,
+  .choice:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) {
+    .pill:hover {
+      background: var(--btn-hover);
+      border-color: var(--btn-hover);
+    }
+  }
+
+  /* Modal */
+  .modal {
+    width: min(420px, calc(100% - 32px));
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--fg);
+    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  }
+
+  .modal::backdrop {
+    background: rgb(10 10 10 / 0.45);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+
+  .modal[open] {
+    animation: modal-in 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 16px 16px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .modal-head h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 500 20px/1.2 var(--hero-sans);
+    letter-spacing: -0.01em;
+  }
+
+  .close {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .close svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  @media (hover: hover) {
+    .close:hover {
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    .choice:not(.off):hover {
+      border-color: var(--fg);
+    }
+
+    .choice:first-child:not(.off):hover {
+      background: var(--btn-hover);
+      border-color: var(--btn-hover);
+    }
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 24px;
+  }
+
+  .choice {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--fg);
+    font: 600 14px/1.2 var(--hero-sans);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      transform 0.1s;
+  }
+
+  /* De eerste is voor de meeste mensen de goede, die is gevuld */
+  .choice:first-child:not(.off) {
+    background: var(--btn);
+    border-color: var(--btn);
+    color: var(--btn-fg);
+  }
+
+  .choice.off {
+    color: var(--muted);
+    border-style: dashed;
+  }
+
+  @media (hover: hover) {
+    .compare:has(.current) .system:not(.current) .pill:hover {
+      background: var(--surface);
+      border-color: var(--fg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .modal[open] {
+      animation: none;
+    }
+
+    .system {
+      transition: none;
+    }
+  }
+
+  .note {
+    padding: 8px 16px;
+    border-radius: 6px;
+    background: var(--bg);
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 760px) {
+    .compare {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Op de telefoon staat je eigen systeem bovenaan */
+    .system.current {
+      order: -1;
+      transform: none;
+    }
   }
 </style>

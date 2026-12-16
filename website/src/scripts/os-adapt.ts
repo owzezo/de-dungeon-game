@@ -4,9 +4,15 @@ import type { Os } from '../lib/types';
 const OS_NAMES: Record<Os, string> = { windows: 'Windows', macos: 'macOS', linux: 'Linux' };
 const DEFAULT_PLATFORM: Record<Os, string> = { windows: 'windows', macos: 'macos-arm64', linux: 'linux' };
 
-function showWindowForOs(os: Os): void {
-  document.querySelectorAll<HTMLElement>('[data-os-show]').forEach((element) => {
-    element.hidden = element.dataset.osShow !== os;
+// De kaart van het eigen systeem springt eruit bij Installeren
+function markCurrentSystem(os: Os): void {
+  document.querySelectorAll<HTMLElement>('[data-system-os]').forEach((card) => {
+    const current = card.dataset.systemOs === os;
+    card.classList.toggle('current', current);
+    const badge = card.querySelector<HTMLElement>('[data-yours]');
+    if (badge) {
+      badge.hidden = !current;
+    }
   });
 }
 
@@ -32,49 +38,6 @@ function updateDownloadButton(os: Os, platform: string): void {
   if (osName) {
     osName.textContent = OS_NAMES[os];
   }
-}
-
-function setupInstallTabs(initialOs: Os): void {
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="tab"][data-os]'));
-  const panel = document.getElementById('install-steps');
-  if (tabs.length === 0 || !panel) {
-    return;
-  }
-
-  const selectTab = (tab: HTMLButtonElement, moveFocus: boolean): void => {
-    for (const candidate of tabs) {
-      const selected = candidate === tab;
-      candidate.setAttribute('aria-selected', String(selected));
-      candidate.tabIndex = selected ? 0 : -1;
-    }
-    panel.setAttribute('aria-labelledby', tab.id);
-    panel.querySelectorAll<HTMLElement>('[data-step-os]').forEach((step) => {
-      step.hidden = step.dataset.stepOs !== tab.dataset.os;
-    });
-    if (moveFocus) {
-      tab.focus();
-    }
-  };
-
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => selectTab(tab, false));
-    // Pijltjestoetsen volgens het WAI-ARIA tabs patroon
-    tab.addEventListener('keydown', (event) => {
-      const targets: Record<string, number> = {
-        ArrowRight: (index + 1) % tabs.length,
-        ArrowLeft: (index - 1 + tabs.length) % tabs.length,
-        Home: 0,
-        End: tabs.length - 1,
-      };
-      if (event.key in targets) {
-        event.preventDefault();
-        selectTab(tabs[targets[event.key]], true);
-      }
-    });
-  });
-
-  const initialTab = tabs.find((tab) => tab.dataset.os === initialOs) ?? tabs[0];
-  selectTab(initialTab, false);
 }
 
 // Zonder JavaScript staan alle patch notes open, met JavaScript worden het uitklapbare panelen
@@ -108,12 +71,14 @@ interface UserAgentDataLike {
 
 function init(): void {
   const userAgentData = (navigator as Navigator & { userAgentData?: UserAgentDataLike }).userAgentData;
-  const os: Os =
-    detectOs({ userAgent: navigator.userAgent, platform: userAgentData?.platform ?? navigator.platform }) ?? 'windows';
+  const detected = detectOs({ userAgent: navigator.userAgent, platform: userAgentData?.platform ?? navigator.platform });
+  const os: Os = detected ?? 'windows';
 
-  showWindowForOs(os);
   updateDownloadButton(os, DEFAULT_PLATFORM[os]);
-  setupInstallTabs(os);
+  // Alleen markeren als we het systeem echt herkennen, niet bij de standaard
+  if (detected) {
+    markCurrentSystem(detected);
+  }
   setupPatchNoteToggles();
 
   // Alleen Chromium browsers vertellen of een Mac Apple Silicon of Intel heeft
