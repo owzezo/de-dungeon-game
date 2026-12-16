@@ -22,7 +22,7 @@
     "javaVersion": "21",
     "jdk": false,
     "javafx": false,
-    "title": "De Dungeon Game",
+    "title": "Modern Times Dungeon Game",
     "commands": {
       "dungeongame": {
         "description": "Speel De Dungeon Game in de terminal"

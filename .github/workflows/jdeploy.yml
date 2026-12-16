@@ -4,6 +4,9 @@ on:
   push:
     tags:
       - '*'
+    # Alleen voor de test met de eigen installer-afbeelding, geeft een prerelease
+    branches:
+      - splash-test
   # Handmatig starten bouwt alleen de AppImage, als artifact, zonder release
   workflow_dispatch:
 
@@ -22,7 +25,7 @@ jobs:
 
   appimage:
     needs: publish
-    if: ${{ !failure() && !cancelled() }}
+    if: ${{ !failure() && !cancelled() && !startsWith(github.ref, 'refs/heads/') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
