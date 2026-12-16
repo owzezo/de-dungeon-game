@@ -1,30 +1,30 @@
 # De Dungeon Game
 
-Download de game via https://www.jdeploy.com/gh/owzezo/de-dungeon-game
+Een dungeon game die je in de terminal speelt.
 
-Dubbelklik na het installeren op De Dungeon Game. Er gaat een terminalvenster open met de game erin.
+## Spelen
 
+1. Download de game via [jDeploy](https://www.jdeploy.com/gh/owzezo/de-dungeon-game).
+2. Installeer de game.
+3. Dubbelklik op **De Dungeon Game**. Er opent een terminalvenster waarin je meteen kunt spelen.
 
-Flow voor website:
- GitLab                       GitHub (spiegel)
- ──────                       ────────────────
- 1. Jullie pushen naar main
-    en zetten tag v1.2.0  ──► 2. Spiegel pusht main + tag v1.2.0
-                                      │
-                                      ▼
-                              3. Workflow "jDeploy" (bestond al)
-                                 bouwt installers en maakt
-                                 GitHub Release v1.2.0 aan
-                                      │ klaar (workflow_run)
-                                      ▼
-                              4. Workflow "Website" (nieuw)
-                                 a. npm test
-                                 b. sync-releases: haalt releases op via de API
-                                    en maakt vX.md voor elke versie zonder bestand
-                                 c. bestanden als artifact "release-markdown"
-                                 d. check + build + site-tests
-                                 e. deploy naar GitHub Pages
-                                      │
-                                      ▼
-                              5. owzezo.github.io/de-dungeon-game
-                                 toont v1.2.0 bovenaan
+## Website
+
+> **Nog te doen:** onze website staat nog niet online. We moeten GitHub Pages nog aanzetten via
+> **Settings > Pages > Source: GitHub Actions**. Daarna komt de website op
+> `https://owzezo.github.io/de-dungeon-game/`.
+
+Op de website laten we zien hoe je de game installeert en wat er per versie is veranderd.
+De code staat in de map [website](website/).
+
+## Een nieuwe versie uitbrengen
+
+We ontwikkelen de game in GitLab. Deze GitHub repository is een mirror daarvan, die we gebruiken voor de releases en de website.
+
+1. We pushen onze wijzigingen naar `main` in GitLab en maken een tag aan, bijvoorbeeld `v1.2.0`.
+2. De mirror zet `main` en de tag door naar GitHub.
+3. De workflow [jDeploy](.github/workflows/jdeploy.yml) bouwt de installers en maakt de GitHub Release aan.
+4. Als dat gelukt is, start de workflow [Website](.github/workflows/website.yml). Die haalt de releases op, controleert en bouwt de website en zet hem op GitHub Pages.
+5. De nieuwe versie staat bovenaan op de website.
+
+Stap 4 en 5 werken werkt nu nog niet omdat github pages nog niet geconfigeerd is
