@@ -21,8 +21,8 @@ De code staat in de map [website](website/).
 
 We ontwikkelen de game in GitLab. Deze GitHub repository is een mirror daarvan, die we gebruiken voor de releases en de website.
 
-1. We pushen onze wijzigingen naar `main` in GitLab en maken een tag aan, bijvoorbeeld `v1.2.0`.
-2. De mirror zet `main` en de tag door naar GitHub.
+1. We pushen onze wijzigingen naar `dev` in GitLab en maken een tag aan, bijvoorbeeld `v1.2.0`.
+2. De mirror zet de jars van `dev` en de tag door naar GitHub.
 3. De workflow [jDeploy](.github/workflows/jdeploy.yml) bouwt de installers en maakt de GitHub Release aan.
 4. Als dat gelukt is, start de workflow [Website](.github/workflows/website.yml). Die haalt de releases op, controleert en bouwt de website en zet hem op GitHub Pages.
 5. De nieuwe versie staat bovenaan op de website.
