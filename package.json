@@ -1,6 +1,6 @@
 {
   "name": "de-dungeon-game",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "De Dungeon Game, een dungeon game in de terminal",
   "license": "UNLICENSED",
   "preferGlobal": true,
